@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StageLyrics - অফলাইন মোড</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        body.stage-body { background: #000; color: #fff; }
+        body.stage-body.theme-amber { background: #0a0a0a; color: #fde047; }
+        body.stage-body.theme-light { background: #f8fafc; color: #0f172a; }
+        .stage-toolbar { position: sticky; top: 0; z-index: 500; background: rgba(12,18,34,0.96); border-bottom: 1px solid rgba(148,163,184,0.25); padding: 0.6rem 0.9rem; color: #fff; }
+        .toolbar-inner { max-width: 1150px; margin: 0 auto; display: flex; flex-direction: column; gap: 0.5rem; }
+        .toolbar-row, .ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; justify-content: space-between; }
+        .stage-btn { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 0.4rem 0.7rem; border-radius: 8px; font-family: inherit; font-size: 0.86rem; font-weight: 600; cursor: pointer; }
+        .stage-btn.active-on { background: linear-gradient(135deg, #10b981, #06b6d4); border-color: transparent; }
+        .stage-btn.playing { background: linear-gradient(135deg, #ef4444, #db2777); border-color: transparent; }
+        .mini-box { display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(255,255,255,0.08); padding: 0.28rem 0.55rem; border-radius: 8px; font-size: 0.82rem; }
+        .mini-select { background: #1e293b; color: #fff; border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; padding: 0.22rem 0.4rem; font-size: 0.82rem; }
+        .music-drawer { display: none; background: rgba(30,41,59,0.95); border-radius: 10px; padding: 0.65rem; gap: 0.6rem; flex-wrap: wrap; }
+        .music-drawer.open { display: flex; }
+        .stage-content { max-width: 900px; margin: 0 auto; padding: 1.6rem 1.2rem 65vh 1.2rem; }
+        .lyrics-display { white-space: pre-wrap; word-wrap: break-word; font-size: 26px; line-height: 1.75; }
+        .beat-pill { padding: 0.22rem 0.65rem; border-radius: 999px; font-weight: 700; font-size: 0.82rem; background: rgba(168,85,247,0.3); }
+        .beat-pill.sam { background: #f59e0b; color: #000; }
+    </style>
+</head>
+<body class="stage-body">
+
+<div class="stage-toolbar">
+    <div class="toolbar-inner">
+        <div class="toolbar-row">
+            <div class="ctrl-group">
+                <span class="badge" style="background: rgba(239,68,68,0.25); color: #fca5a5;">📡 অফলাইন মোড</span>
+                <button type="button" id="scrollToggleBtn" class="stage-btn active-on">▶ স্ক্রল</button>
+                <div class="mini-box"><span>গতি:<strong id="speedVal">3</strong></span><input type="range" id="speedRange" min="1" max="10" value="3" style="width: 60px;"></div>
+            </div>
+            <div class="ctrl-group">
+                <button type="button" id="tanpuraToggleBtn" class="stage-btn">🎻 তানপুরা</button>
+                <button type="button" id="tablaToggleBtn" class="stage-btn">🥁 তবলা</button>
+                <span id="beatIndicator" class="beat-pill" style="display:none;">সম ১</span>
+                <button type="button" id="musicCustomizeBtn" class="stage-btn">🎛️ কাস্টমাইজ</button>
+                <button type="button" id="fontDecBtn" class="stage-btn">A-</button>
+                <button type="button" id="fontIncBtn" class="stage-btn">A+</button>
+                <button type="button" id="themeToggleBtn" class="stage-btn">🌑</button>
+            </div>
+        </div>
+
+        <div id="musicDrawer" class="music-drawer">
+            <div class="mini-box">
+                <span>🎻 স্কেল:</span>
+                <select id="tanpuraNote" class="mini-select"><option>C</option><option>C#</option><option>D</option><option>D#</option><option>E</option><option>F</option><option>F#</option><option>G</option><option>G#</option><option>A</option><option>A#</option><option>B</option></select>
+                <select id="tanpuraOctave" class="mini-select"><option value="1">পুরুষ</option><option value="2">নারী</option></select>
+                <select id="tanpuraFirstStr" class="mini-select"><option value="pa">পা</option><option value="ma">মা</option><option value="ni">নি</option></select>
+                <input type="range" id="tanpuraVol" min="0" max="100" value="55" style="width: 55px;">
+            </div>
+            <div class="mini-box">
+                <span>🥁 তাল:</span>
+                <select id="tablaTaal" class="mini-select"><option value="Kaharwa">কাহারবা</option><option value="Dadra">দাদরা</option><option value="Teental">তিনতাল</option><option value="Rupak">রূপক</option><option value="Jhaptal">ঝাঁপতাল</option><option value="Ektaal">একতাল</option><option value="None">বন্ধ</option></select>
+                <span>BPM:<strong id="bpmVal">90</strong></span>
+                <input type="range" id="tablaBpm" min="40" max="200" value="90" style="width: 60px;">
+                <input type="range" id="tablaVol" min="0" max="100" value="70" style="width: 55px;">
+            </div>
+        </div>
+
+        <div class="toolbar-row">
+            <button type="button" id="prevSongBtn" class="stage-btn">⏮ আগের</button>
+            <select id="songSelector" class="mini-select" style="flex:1; max-width: 280px;"></select>
+            <button type="button" id="nextSongBtn" class="stage-btn">পরের ⏭</button>
+        </div>
+    </div>
+</div>
+
+<div class="stage-content">
+    <div id="emptyOffline" style="display:none; text-align:center; padding: 3rem 1rem;">
+        <h2>📡 আপনি এখন অফলাইনে আছেন</h2>
+        <p style="color:#94a3b8; margin-top:0.5rem;">অফলাইনে গান চালাতে প্রথমে ইন্টারনেট থাকা অবস্থায় একবার <strong>"সব গান"</strong> পেজটি ভিজিট করুন, তাহলে সব গান মোবাইলে অটোমেটিক সেভ হয়ে যাবে।</p>
+    </div>
+
+    <div id="offlineSongArea">
+        <h1 id="stageSongTitle" style="margin-bottom:0.4rem;"></h1>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1.2rem;">
+            <span id="stageSongArtist"></span>
+            <span id="stageSongScale" class="badge badge-cyan" style="display:none;"></span>
+            <button type="button" id="btnLyricist" class="stage-btn" style="display:none;">✍️ গীতিকার</button>
+            <button type="button" id="btnComposer" class="stage-btn" style="display:none;">🎼 সুরকার</button>
+        </div>
+        <div id="creditPopup" style="display:none; margin-bottom:1rem; padding:0.6rem; border-radius:8px; background:rgba(56,189,248,0.15);"></div>
+        <div id="lyricsBox" class="lyrics-display"></div>
+    </div>
+</div>
+
+<script>
+const saved = JSON.parse(localStorage.getItem('stagelyrics_offline_songs') || '[]');
+if (saved.length === 0) {
+    document.getElementById('emptyOffline').style.display = 'block';
+    document.getElementById('offlineSongArea').style.display = 'none';
+}
+window.STAGE_DATA = { cacheKey: 'offline_all', songs: saved };
+</script>
+<script src="assets/js/stage.js"></script>
+</body>
+</html>
